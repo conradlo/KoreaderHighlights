@@ -194,17 +194,21 @@ ReaderView.drawHighlightRect = function(self, bb, _x, _y, rect, drawer, color, d
     elseif drawer == "dash" then
         local thick = LINE_THICKNESS.dash
         local dash_len, gap_len = DASH_SIZE.dash, DASH_SIZE.gap
+        -- draw closer to baseline
+        local _h = baselineAdjustedHeight(h) 
         for i = 0, w, dash_len + gap_len do
             local dw = math.min(dash_len, w - i)
-            if dw > 0 then paint(x + i, y + h - thick, dw, thick) end
+            if dw > 0 then paint(x + i, y + _h - thick, dw, thick) end
         end
 
     elseif drawer == "dot" then
         local thick = LINE_THICKNESS.dot
         local dot_len, gap_len = DOT_SIZE.dot, DOT_SIZE.gap
+        -- draw closer to baseline
+        local _h = baselineAdjustedHeight(h) 
         for i = 0, w, dot_len + gap_len do
             local dw = math.min(dot_len, w - i)
-            if dw > 0 then paint(x + i, y + h - thick, dw, thick) end
+            if dw > 0 then paint(x + i, y + _h - thick, dw, thick) end
         end
 
     elseif drawer == "double_underline" then
