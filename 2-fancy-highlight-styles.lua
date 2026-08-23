@@ -28,6 +28,7 @@ local ReaderView = require("apps/reader/modules/readerview")
 local ReaderHighlight = require("apps/reader/modules/readerhighlight")
 local Blitbuffer = require("ffi/blitbuffer")
 local Size = require("ui/size")
+local Screen = require("device").screen
 local UIManager = require("ui/uimanager")
 local SpinWidget = require("ui/widget/spinwidget")
 local _ = require("gettext")
@@ -109,6 +110,31 @@ for _, opt in ipairs(STYLE_OPTIONS) do
     if not already_added then
         table.insert(highlight_styles, { opt.label, opt.key })
     end
+end
+
+-- MARK: helper func
+
+local function baselineAdjustedHeight(h, _multiplier, _padding)
+
+    -- Typographic standard baseline is roughly 78%~82% of the font height from the top
+    local multiplier = 0.82
+    local padding = 1
+
+    if _multiplier ~= nil then
+        multiplier = _multiplier
+    end
+
+    if _padding ~= nil then
+        padding = _padding
+    end
+
+    return h * multiplier + Screen:scaleBySize(padding) -- add padding       adjusted_h = calculated_baseline 
+end
+
+local function baselineAdjustedRect(rect, multiplier, padding)
+    local adjusted = rect:copy()
+    adjusted.h = baselineAdjustedHeight(adjusted.h, multiplier, padding)
+    return adjusted
 end
 
 -- ── Teach KOReader how to actually draw the new styles ─────────────────────
@@ -243,7 +269,8 @@ ReaderView.drawHighlightRect = function(self, bb, _x, _y, rect, drawer, color, d
     if drawer == "underscore" and LINE_THICKNESS.underline then
         local orig_thick = Size.line.thick
         Size.line.thick = LINE_THICKNESS.underline
-        local ok, err = pcall(orig_drawHighlightRect2, self, bb, _x, _y, rect, drawer, color, draw_note_mark)
+        local baseline_rect = baselineAdjustedRect(rect:copy())
+        local ok, err = pcall(orig_drawHighlightRect2, self, bb, _x, _y, baseline_rect, drawer, color, draw_note_mark)
         Size.line.thick = orig_thick -- reset 
         if not ok then error(err) end
         return
