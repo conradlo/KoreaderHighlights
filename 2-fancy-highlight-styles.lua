@@ -241,10 +241,10 @@ end
 local orig_drawHighlightRect2 = ReaderView.drawHighlightRect
 ReaderView.drawHighlightRect = function(self, bb, _x, _y, rect, drawer, color, draw_note_mark)
     if drawer == "underscore" and LINE_THICKNESS.underline then
-        local orig_thick = Size.line.medium
-        Size.line.medium = LINE_THICKNESS.underline
+        local orig_thick = Size.line.thick
+        Size.line.thick = LINE_THICKNESS.underline
         local ok, err = pcall(orig_drawHighlightRect2, self, bb, _x, _y, rect, drawer, color, draw_note_mark)
-        Size.line.medium = orig_thick
+        Size.line.thick = orig_thick -- reset 
         if not ok then error(err) end
         return
     end
